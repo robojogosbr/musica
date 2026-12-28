@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Robô Música BR</title>
+    <style>
+      :root{
+        --bg:#7ed6ff; --bg2:#c8f4ff; --ink:#17324f; --card:#ffffff;
+        --shadow:rgba(23,50,79,.28); --bubble:#ffffff; --chip:#ffffff;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{ --bg:#14264d; --bg2:#1d3a6e; --ink:#f2f8ff; --card:#22386b; --shadow:rgba(0,0,0,.45); --bubble:#22386b; --chip:#22386b; }
+      }
+      *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; color:var(--ink);
+        font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255,255,255,.55) 0 46px, transparent 47px),
+          radial-gradient(circle at 88% 16%, rgba(255,255,255,.45) 0 60px, transparent 61px),
+          radial-gradient(circle at 78% 88%, rgba(255,255,255,.35) 0 52px, transparent 53px),
+          linear-gradient(180deg,var(--bg),var(--bg2));
+        min-height:100dvh;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+      button:focus-visible{outline:4px solid #ffcf3f;outline-offset:3px}
+      .wrap{max-width:1080px;margin:0 auto;padding:16px 16px 40px}
+
+      /* ---------- hero ---------- */
+      .hero{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+      .robot{flex:0 0 auto;width:104px;height:104px;filter:drop-shadow(0 6px 0 var(--shadow));animation:bob 2.6s ease-in-out infinite}
+      @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+      .bubble{
+        position:relative;background:var(--bubble);border:4px solid var(--ink);
+        border-radius:26px;padding:12px 18px;box-shadow:0 6px 0 var(--shadow);
+      }
+      .bubble::before{content:"";position:absolute;left:-16px;top:50%;transform:translateY(-50%);
+        border:9px solid transparent;border-right:12px solid var(--ink)}
+      .bubble h1{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:clamp(26px,6vw,44px);line-height:1.05;margin:0}
+      .bubble p{margin:4px 0 0;font-weight:800;font-size:clamp(15px,3.6vw,19px);opacity:.85}
+      .notes-float{margin-left:auto;font-size:34px;letter-spacing:6px;color:#fff;text-shadow:0 3px 0 var(--shadow)}
+      .notes-float span{display:inline-block;animation:floaty 2.2s ease-in-out infinite}
+      .notes-float span:nth-child(2){animation-delay:.4s;color:#ffe14d}
+      .notes-float span:nth-child(3){animation-delay:.8s;color:#ff8fb2}
+      @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(8deg)}}
+      @media (max-width:560px){.notes-float{display:none}.robot{width:84px;height:84px}}
+
+      /* ---------- toolbar ---------- */
+      .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+      .tool-btn{
+        display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:10px 18px;
+        background:var(--chip);border:4px solid var(--ink);border-radius:999px;
+        font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:19px;font-weight:800;
+        box-shadow:0 5px 0 var(--shadow);transition:transform .08s,box-shadow .08s;
+      }
+      .tool-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shadow)}
+      .tool-btn .ic{font-size:24px;line-height:1}
+
+      /* ---------- catalog ---------- */
+      .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+      @media (min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+      @media (min-width:980px){.grid{grid-template-columns:repeat(5,1fr)}}
+      .card{
+        position:relative;text-align:center;padding:20px 10px 16px;border-radius:30px;
+        border:4px solid var(--ink);box-shadow:0 8px 0 var(--shadow);
+        background:linear-gradient(160deg,var(--c1),var(--c2));
+        transition:transform .12s,box-shadow .12s;overflow:hidden;min-height:196px;
+      }
+      .card::before,.card::after{content:"♪";position:absolute;color:rgba(255,255,255,.5);font-size:30px;font-weight:900}
+      .card::before{top:8px;left:14px;transform:rotate(-14deg)}
+      .card::after{content:"♫";bottom:44px;right:12px;transform:rotate(12deg)}
+      .card:hover{transform:translateY(-4px) rotate(-.6deg)}
+      .card:active{transform:translateY(5px);box-shadow:0 2px 0 var(--shadow)}
+      .card .emoji{display:block;font-size:clamp(64px,15vw,86px);line-height:1.15;
+        filter:drop-shadow(0 6px 0 rgba(0,0,0,.22));transition:transform .15s}
+      .card:hover .emoji{transform:scale(1.1) rotate(-4deg)}
+      .card .name{display:block;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:clamp(21px,5vw,26px);
+        font-weight:800;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.28);margin-top:6px}
+      .card .play{
+        position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;
+        background:#fff;border:3px solid var(--ink);display:grid;place-items:center;
+        font-size:17px;color:var(--ink);box-shadow:0 3px 0 var(--shadow);padding-left:3px;
+      }
+      .card .dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+      .card .dots i{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.9)}
+
+      /* ---------- play view ---------- */
+      .hidden{display:none!important}
+      .play-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+      .play-title{display:flex;align-items:center;gap:10px;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;
+        font-size:clamp(28px,6.5vw,42px);font-weight:800;line-height:1}
+      .play-title .emoji{font-size:clamp(40px,9vw,56px);filter:drop-shadow(0 4px 0 var(--shadow))}
+      .play-title .emoji svg{width:72px;height:auto;display:block}
+      .card .emoji svg{max-width:100%;height:auto}
+      .spacer{flex:1}
+      .mode-row{display:flex;gap:12px;margin-bottom:16px}
+      .mode-btn{
+        flex:1;min-height:68px;border-radius:24px;border:4px solid var(--ink);
+        background:var(--chip);font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:clamp(20px,5vw,26px);
+        font-weight:800;box-shadow:0 6px 0 var(--shadow);transition:transform .08s,box-shadow .08s,background .15s;
+        display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;
+      }
+      .mode-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+      .mode-btn[aria-pressed="true"]{background:#ffcf3f;color:#17324f}
+      .mode-btn .ic{font-size:30px}
+
+      .challenge{
+        background:var(--bubble);border:4px solid var(--ink);border-radius:28px;
+        box-shadow:0 7px 0 var(--shadow);padding:16px 18px;margin-bottom:18px;
+        display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+      }
+      .challenge .ask{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:clamp(22px,5.5vw,32px);font-weight:800;line-height:1.1}
+      .target-note{
+        display:inline-grid;place-items:center;min-width:92px;min-height:92px;padding:6px 14px;
+        border-radius:26px;border:4px solid var(--ink);color:#fff;
+        font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:40px;font-weight:800;
+        text-shadow:0 3px 0 rgba(0,0,0,.3);box-shadow:0 6px 0 var(--shadow);
+        animation:pulse 1.1s ease-in-out infinite;
+      }
+      @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09) rotate(-2deg)}}
+      .challenge.wobble{animation:wobble .45s ease}
+      @keyframes wobble{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}55%{transform:translateX(9px)}80%{transform:translateX(-5px)}}
+      .stars{display:flex;gap:6px;font-size:40px;line-height:1;margin-left:auto}
+      .stars span{color:rgba(127,150,175,.45);transition:transform .25s,color .25s}
+      .stars span.on{color:#ffb400;text-shadow:0 3px 0 rgba(0,0,0,.18);transform:scale(1.22) rotate(-8deg)}
+      .listen-btn{
+        min-height:64px;padding:10px 20px;border-radius:999px;border:4px solid var(--ink);
+        background:#5fd35f;color:#12300f;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:21px;font-weight:800;
+        box-shadow:0 6px 0 var(--shadow);display:inline-flex;align-items:center;gap:9px;
+      }
+      .listen-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+      .free-hint{
+        text-align:center;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:clamp(21px,5vw,28px);
+        font-weight:800;margin:2px 0 16px;text-shadow:0 2px 0 rgba(255,255,255,.5);
+      }
+
+      /* ---------- pads ---------- */
+      .pads{display:grid;gap:14px}
+      .pads.grid-pads{grid-template-columns:repeat(4,1fr)}
+      @media (min-width:760px){.pads.grid-pads{grid-template-columns:repeat(8,1fr)}}
+      .pads.bars{grid-template-columns:repeat(8,1fr);gap:8px;align-items:end}
+      @media (min-width:700px){.pads.bars{gap:12px}}
+      .pad{
+        position:relative;border:4px solid var(--ink);color:#fff;
+        font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-weight:800;
+        text-shadow:0 3px 0 rgba(0,0,0,.3);
+        box-shadow:0 8px 0 var(--shadow);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+        transition:transform .07s,box-shadow .07s,filter .07s;
+        touch-action:manipulation;user-select:none;-webkit-user-select:none;
+      }
+      .pads.grid-pads .pad{min-height:112px;border-radius:28px;font-size:clamp(21px,5vw,30px);padding:10px 4px}
+      .pads.round .pad{border-radius:50%;aspect-ratio:1;min-height:0}
+      .pads.bars .pad{border-radius:18px 18px 22px 22px;font-size:clamp(15px,3.8vw,24px);padding:12px 2px}
+      .pad .sub{font-family:inherit;font-size:13px;font-weight:900;letter-spacing:.06em;
+        text-transform:uppercase;opacity:.95}
+      .pads.bars .pad .sub{display:none}
+      @media (min-width:700px){.pads.bars .pad .sub{display:block}}
+      .pad.hit{transform:translateY(7px) scale(.96);box-shadow:0 1px 0 var(--shadow);filter:brightness(1.25)}
+      .pad.good{animation:goodpop .5s ease}
+      @keyframes goodpop{0%{transform:scale(1)}40%{transform:scale(1.14) rotate(-3deg)}100%{transform:scale(1)}}
+      .pad.hint{animation:hintglow .55s ease-in-out 4}
+      @keyframes hintglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.55);transform:scale(1.08)}}
+      .pad .ring{position:absolute;inset:8px;border:3px dashed rgba(255,255,255,.75);border-radius:inherit;pointer-events:none}
+
+      /* ---------- celebration ---------- */
+      .overlay{
+        position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;
+        background:rgba(18,38,66,.55);backdrop-filter:blur(3px);
+      }
+      .party{
+        background:var(--bubble);border:5px solid var(--ink);border-radius:36px;
+        box-shadow:0 10px 0 var(--shadow);padding:28px 26px;text-align:center;max-width:440px;width:100%;
+        animation:partyin .45s cubic-bezier(.2,1.6,.4,1);
+      }
+      @keyframes partyin{from{transform:scale(.6) rotate(-5deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+      .party .big-stars{font-size:64px;letter-spacing:8px;color:#ffb400;text-shadow:0 4px 0 rgba(0,0,0,.18);line-height:1.1}
+      .party h2{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:42px;margin:6px 0 4px;line-height:1.05}
+      .party p{font-weight:800;font-size:19px;margin:0 0 20px;opacity:.85}
+      .party .row{display:flex;gap:12px;flex-wrap:wrap}
+      .party button{
+        flex:1;min-height:66px;border-radius:22px;border:4px solid var(--ink);
+        font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:22px;font-weight:800;box-shadow:0 6px 0 var(--shadow);
+        padding:10px 14px;
+      }
+      .party button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--shadow)}
+      .btn-again{background:#ffcf3f;color:#17324f}
+      .btn-home{background:#5fd35f;color:#12300f}
+      .confetti{position:fixed;top:-24px;z-index:60;pointer-events:none;border-radius:3px}
+      footer{text-align:center;font-weight:800;opacity:.75;margin-top:30px;font-size:16px}
+      @media (prefers-reduced-motion:reduce){
+        .robot,.notes-float span,.target-note{animation:none}
+        html{scroll-behavior:auto}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ======= CATÁLOGO ======= -->
+      <section id="catalog">
+        <div class="hero">
+          <svg class="robot" viewBox="0 0 120 120" role="img" aria-label="Robô músico com fones de ouvido">
+            <rect x="8" y="34" width="16" height="34" rx="8" fill="#ff5d8f" stroke="#17324f" stroke-width="4"/>
+            <rect x="96" y="34" width="16" height="34" rx="8" fill="#ff5d8f" stroke="#17324f" stroke-width="4"/>
+            <path d="M16 40 Q60 -14 104 40" fill="none" stroke="#17324f" stroke-width="7" stroke-linecap="round"/>
+            <rect x="24" y="26" width="72" height="64" rx="20" fill="#eaf6ff" stroke="#17324f" stroke-width="4"/>
+            <line x1="60" y1="26" x2="60" y2="12" stroke="#17324f" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="60" cy="9" r="6" fill="#ffcf3f" stroke="#17324f" stroke-width="3"/>
+            <circle cx="44" cy="54" r="7" fill="#17324f"/>
+            <circle cx="76" cy="54" r="7" fill="#17324f"/>
+            <circle cx="46.5" cy="51.5" r="2.4" fill="#fff"/>
+            <circle cx="78.5" cy="51.5" r="2.4" fill="#fff"/>
+            <path d="M44 72 Q60 86 76 72" fill="none" stroke="#17324f" stroke-width="4.5" stroke-linecap="round"/>
+            <circle cx="33" cy="68" r="5.5" fill="#ffb3c8"/>
+            <circle cx="87" cy="68" r="5.5" fill="#ffb3c8"/>
+            <rect x="42" y="92" width="36" height="20" rx="9" fill="#5fd35f" stroke="#17324f" stroke-width="4"/>
+            <text x="60" y="108" text-anchor="middle" font-size="15" font-weight="900" fill="#12300f">♪</text>
+          </svg>
+          <div class="bubble">
+            <h1>Robô Música BR</h1>
+            <p>Escolha um instrumento, toque e ganhe estrelas ⭐</p>
+          </div>
+          <div class="notes-float" aria-hidden="true"><span>♪</span><span>♫</span><span>♪</span></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="tool-btn" id="soundBtnCat" aria-pressed="true"><span class="ic" aria-hidden="true">🔊</span><span>Som ligado</span></button>
+        </div>
+
+        <div class="grid" id="grid"></div>
+        <footer>Feito para tocar e brincar 🎵</footer>
+      </section>
+
+      <!-- ======= JOGO ======= -->
+      <section id="play" class="hidden" aria-live="off">
+        <div class="play-head">
+          <button class="tool-btn" id="backBtn"><span class="ic" aria-hidden="true">⬅️</span><span>Instrumentos</span></button>
+          <div class="spacer"></div>
+          <button class="tool-btn" id="soundBtnPlay" aria-pressed="true"><span class="ic" aria-hidden="true">🔊</span><span>Som ligado</span></button>
+          <button class="tool-btn" id="restartBtn"><span class="ic" aria-hidden="true">↻</span><span>De novo</span></button>
+        </div>
+
+        <div class="play-title"><span class="emoji" id="playEmoji" aria-hidden="true">🎸</span><span id="playName">Guitarra</span></div>
+        <div style="height:14px"></div>
+
+        <div class="mode-row" role="group" aria-label="Modo de brincar">
+          <button class="mode-btn" id="modeFree" aria-pressed="true"><span class="ic" aria-hidden="true">🎵</span>Tocar livre</button>
+          <button class="mode-btn" id="modeChallenge" aria-pressed="false"><span class="ic" aria-hidden="true">⭐</span>Desafio</button>
+        </div>
+
+        <p class="free-hint" id="freeHint">Toque nas notas e faça sua música! 👆🎶</p>
+
+        <div class="challenge hidden" id="challengeBox">
+          <div>
+            <div class="ask">Toque o…</div>
+            <div class="stars" id="stars" aria-label="Estrelas ganhas"></div>
+          </div>
+          <div class="target-note" id="targetNote">DÓ</div>
+          <button class="listen-btn" id="listenBtn"><span aria-hidden="true">👂</span> Ouvir</button>
+        </div>
+
+        <div class="pads grid-pads" id="pads"></div>
+      </section>
+    </main>
+
+    <!-- ======= CELEBRAÇÃO ======= -->
+    <div class="overlay hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="partyTitle">
+      <div class="party">
+        <div class="big-stars" aria-hidden="true">★★★</div>
+        <h2 id="partyTitle">Muito bem! 🎉</h2>
+        <p id="partyText">Você acertou todas as notas!</p>
+        <div class="row">
+          <button class="btn-again" id="againBtn">⭐ Jogar de novo</button>
+          <button class="btn-home" id="homeBtn">🎸 Instrumentos</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      var NOTES = [
+        {name:"DÓ",  f:261.63, color:"#ff5252"},
+        {name:"RÉ",  f:293.66, color:"#ff8a3d"},
+        {name:"MI",  f:329.63, color:"#ffb400"},
+        {name:"FÁ",  f:349.23, color:"#4cc94c"},
+        {name:"SOL", f:392.00, color:"#2fb8a6"},
+        {name:"LÁ",  f:440.00, color:"#3d9bff"},
+        {name:"SI",  f:493.88, color:"#7a5cff"},
+        {name:"DÓ",  f:523.25, color:"#ff5d8f"}
+      ];
+      var DRUM_LABELS = ["BUM!","TÁ!","TSS!","TUM","TOM","TIM","PÁ!","CRASH!"];
+      var INSTRUMENTS = [
+        {id:"guitarra", name:"Guitarra", emoji:"🎸", c1:"#ff7a59", c2:"#e83e6b", layout:"grid-pads"},
+        {id:"bateria",  name:"Bateria",  emoji:"🥁", c1:"#ffb400", c2:"#ff7a1a", layout:"grid-pads round"},
+        {id:"teclado",  name:"Teclado",  emoji:"🎹", c1:"#3d9bff", c2:"#7a5cff", layout:"bars"},
+        {id:"xilofone", name:"Xilofone", emoji:"🎵", art:'<svg viewBox="0 0 120 100" width="92" height="78" aria-hidden="true"><g stroke="#17324f" stroke-width="3.5"><rect x="8" y="18" width="15" height="62" rx="6" fill="#ff5252"/><rect x="26" y="22" width="15" height="56" rx="6" fill="#ff8a3d"/><rect x="44" y="26" width="15" height="50" rx="6" fill="#ffb400"/><rect x="62" y="30" width="15" height="44" rx="6" fill="#4cc94c"/><rect x="80" y="34" width="15" height="38" rx="6" fill="#3d9bff"/><rect x="98" y="38" width="15" height="32" rx="6" fill="#7a5cff"/></g><g fill="#fff"><circle cx="15.5" cy="28" r="3"/><circle cx="33.5" cy="32" r="3"/><circle cx="51.5" cy="36" r="3"/><circle cx="69.5" cy="40" r="3"/><circle cx="87.5" cy="44" r="3"/><circle cx="105.5" cy="48" r="3"/></g><line x1="30" y1="6" x2="52" y2="44" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="5" r="7" fill="#ff5d8f" stroke="#17324f" stroke-width="3"/><line x1="96" y1="8" x2="74" y2="46" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><circle cx="98" cy="7" r="7" fill="#ffcf3f" stroke="#17324f" stroke-width="3"/></svg>', c1:"#2fb8a6", c2:"#3d9bff", layout:"bars"},
+        {id:"flauta",   name:"Flauta",   emoji:"🪈", c1:"#5fd35f", c2:"#2fb8a6", layout:"grid-pads"},
+        {id:"violino",  name:"Violino",  emoji:"🎻", c1:"#c86dd7", c2:"#7a3cff", layout:"grid-pads"},
+        {id:"trompete", name:"Trompete", emoji:"🎺", c1:"#ffd93d", c2:"#ff9f1a", layout:"grid-pads round"},
+        {id:"violao",   name:"Violão",   emoji:"🎵", art:'<svg viewBox="0 0 120 100" width="92" height="78" aria-hidden="true"><g transform="rotate(28 60 50)"><rect x="54" y="2" width="12" height="42" rx="4" fill="#8a5a2b" stroke="#17324f" stroke-width="3.5"/><rect x="50" y="-2" width="20" height="14" rx="5" fill="#6b4423" stroke="#17324f" stroke-width="3.5"/><path d="M60 34 C44 34 40 46 44 54 C34 60 32 76 42 86 C52 96 68 96 78 86 C88 76 86 60 76 54 C80 46 76 34 60 34 Z" fill="#f4a259" stroke="#17324f" stroke-width="4"/><circle cx="60" cy="62" r="11" fill="#5b3a1e" stroke="#17324f" stroke-width="3.5"/><rect x="48" y="80" width="24" height="6" rx="3" fill="#6b4423"/><line x1="57" y1="6" x2="57" y2="82" stroke="#fff3d6" stroke-width="1.8"/><line x1="63" y1="6" x2="63" y2="82" stroke="#fff3d6" stroke-width="1.8"/></g></svg>', c1:"#f4a259", c2:"#bc5a32", layout:"grid-pads"},
+        {id:"sanfona",  name:"Sanfona",  emoji:"🪗", c1:"#ff5d8f", c2:"#c9184a", layout:"bars"},
+        {id:"sinos",    name:"Sinos",    emoji:"🔔", c1:"#4cc9f0", c2:"#4361ee", layout:"grid-pads round"}
+      ];
+
+      var soundOn = true;
+      var current = null;      // instrumento aberto
+      var mode = "free";       // "free" | "challenge"
+      var seq = [], step = 0, misses = 0;
+      var TOTAL = 5;
+
+      /* ---------------- áudio ---------------- */
+      var actx = null, master = null, noiseBuf = null;
+      function ensureAudio(){
+        if(!actx){
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC) return false;
+          actx = new AC();
+          master = actx.createGain();
+          master.gain.value = 0.9;
+          var comp = actx.createDynamicsCompressor();
+          master.connect(comp); comp.connect(actx.destination);
+          noiseBuf = actx.createBuffer(1, actx.sampleRate, actx.sampleRate);
+          var d = noiseBuf.getChannelData(0);
+          for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+        }
+        if(actx.state === "suspended") actx.resume();
+        return true;
+      }
+      function env(gainNode, t, peak, attack, dur){
+        gainNode.gain.setValueAtTime(0.0001, t);
+        gainNode.gain.exponentialRampToValueAtTime(Math.max(peak,0.0002), t+attack);
+        gainNode.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+      }
+      function tone(o){
+        // o: type, freq, t, dur, peak, attack, filter, detune, vibrato(Hz depth), dest
+        var osc = actx.createOscillator(), g = actx.createGain();
+        osc.type = o.type || "sine";
+        osc.frequency.setValueAtTime(o.freq, o.t);
+        if(o.slideTo) osc.frequency.exponentialRampToValueAtTime(o.slideTo, o.t + (o.slideDur||0.12));
+        if(o.detune) osc.detune.value = o.detune;
+        if(o.vibrato){
+          var lfo = actx.createOscillator(), lg = actx.createGain();
+          lfo.frequency.value = 5.5; lg.gain.value = o.vibrato;
+          lfo.connect(lg); lg.connect(osc.frequency);
+          lfo.start(o.t); lfo.stop(o.t + o.dur + 0.1);
+        }
+        env(g, o.t, o.peak||0.3, o.attack||0.01, o.dur);
+        var node = osc;
+        if(o.filter){
+          var flt = actx.createBiquadFilter();
+          flt.type = o.filterType || "lowpass";
+          flt.frequency.setValueAtTime(o.filter, o.t);
+          if(o.filterTo) flt.frequency.exponentialRampToValueAtTime(o.filterTo, o.t + o.dur*0.8);
+          flt.Q.value = o.q || 0.7;
+          osc.connect(flt); node = flt;
+        }
+        node.connect(g); g.connect(o.dest || master);
+        osc.start(o.t); osc.stop(o.t + o.dur + 0.1);
+        return g;
+      }
+      function noise(o){
+        var src = actx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+        var flt = actx.createBiquadFilter();
+        flt.type = o.filterType || "highpass"; flt.frequency.value = o.filter || 4000; flt.Q.value = o.q||0.8;
+        var g = actx.createGain();
+        env(g, o.t, o.peak||0.25, o.attack||0.003, o.dur);
+        src.connect(flt); flt.connect(g); g.connect(master);
+        src.start(o.t); src.stop(o.t + o.dur + 0.1);
+      }
+      function playDrum(idx, t){
+        if(idx===0){ // bumbo
+          tone({type:"sine",freq:150,slideTo:48,slideDur:0.14,t:t,dur:0.34,peak:0.95,attack:0.004});
+          noise({t:t,dur:0.03,peak:0.12,filter:1200,filterType:"lowpass"});
+        } else if(idx===1){ // caixa
+          noise({t:t,dur:0.16,peak:0.5,filter:1800,filterType:"bandpass",q:0.7});
+          tone({type:"triangle",freq:190,t:t,dur:0.1,peak:0.35,attack:0.003});
+        } else if(idx===2){ // chimbal
+          noise({t:t,dur:0.07,peak:0.28,filter:8000});
+        } else if(idx===6){ // palmas
+          for(var k=0;k<3;k++) noise({t:t+k*0.035,dur:0.09,peak:0.34,filter:1500,filterType:"bandpass",q:1.4});
+          noise({t:t+0.1,dur:0.22,peak:0.3,filter:1500,filterType:"bandpass",q:1.2});
+        } else if(idx===7){ // prato
+          noise({t:t,dur:1.1,peak:0.4,filter:6000});
+          noise({t:t,dur:0.7,peak:0.2,filter:9500});
+        } else { // tons
+          var f = [165,205,260][idx-3];
+          tone({type:"sine",freq:f,slideTo:f*0.62,slideDur:0.16,t:t,dur:0.42,peak:0.7,attack:0.004});
+          noise({t:t,dur:0.02,peak:0.1,filter:2500,filterType:"lowpass"});
+        }
+      }
+      function playInstrument(id, idx, when){
+        if(!soundOn || !ensureAudio()) return;
+        var t = when || actx.currentTime;
+        var f = NOTES[idx].f;
+        if(id==="bateria"){ playDrum(idx, t); return; }
+        if(id==="guitarra"){
+          var shaper = actx.createWaveShaper();
+          var curve = new Float32Array(256);
+          for(var i=0;i<256;i++){ var x=i/128-1; curve[i]=Math.tanh(3.2*x); }
+          shaper.curve = curve; shaper.connect(master);
+          tone({type:"sawtooth",freq:f,t:t,dur:0.85,peak:0.34,attack:0.006,filter:2600,filterTo:700,dest:shaper});
+          tone({type:"square",freq:f*2,t:t,dur:0.4,peak:0.1,attack:0.006,filter:3000,dest:shaper});
+        } else if(id==="violao"){
+          var bf = f/2;
+          tone({type:"triangle",freq:bf,t:t,dur:1.15,peak:0.55,attack:0.005,filter:1800,filterTo:500});
+          tone({type:"sine",freq:bf*2,t:t,dur:0.7,peak:0.22,attack:0.005});
+          tone({type:"sine",freq:bf*3,t:t,dur:0.35,peak:0.09,attack:0.005});
+          noise({t:t,dur:0.03,peak:0.05,filter:3000,filterType:"bandpass"});
+        } else if(id==="teclado"){
+          tone({type:"triangle",freq:f,t:t,dur:1.25,peak:0.5,attack:0.006});
+          tone({type:"sine",freq:f*2,t:t,dur:0.8,peak:0.2,attack:0.006});
+          tone({type:"sine",freq:f*3,t:t,dur:0.4,peak:0.08,attack:0.006});
+          tone({type:"sine",freq:f*4,t:t,dur:0.2,peak:0.04,attack:0.006});
+        } else if(id==="xilofone"){
+          var xf = f*2;
+          tone({type:"sine",freq:xf,t:t,dur:0.75,peak:0.5,attack:0.003});
+          tone({type:"sine",freq:xf*3.9,t:t,dur:0.28,peak:0.16,attack:0.003});
+          tone({type:"sine",freq:xf*9.8,t:t,dur:0.1,peak:0.05,attack:0.003});
+        } else if(id==="flauta"){
+          var ff = f*2;
+          tone({type:"sine",freq:ff,t:t,dur:1.0,peak:0.42,attack:0.07,vibrato:5});
+          tone({type:"sine",freq:ff*2,t:t,dur:0.9,peak:0.07,attack:0.09,vibrato:9});
+          noise({t:t,dur:0.5,peak:0.035,filter:ff*2,filterType:"bandpass",q:2,attack:0.08});
+        } else if(id==="violino"){
+          tone({type:"sawtooth",freq:f,t:t,dur:1.15,peak:0.26,attack:0.13,filter:2400,filterTo:1600,vibrato:6});
+          tone({type:"sawtooth",freq:f,detune:5,t:t,dur:1.15,peak:0.16,attack:0.15,filter:2000,vibrato:6});
+        } else if(id==="trompete"){
+          tone({type:"sawtooth",freq:f,t:t,dur:0.95,peak:0.34,attack:0.045,filter:900,filterTo:3200,q:1.1,vibrato:3});
+          tone({type:"square",freq:f,t:t,dur:0.9,peak:0.1,attack:0.05,filter:1600,filterTo:2800});
+        } else if(id==="sanfona"){
+          tone({type:"square",freq:f,detune:-7,t:t,dur:0.95,peak:0.16,attack:0.04,filter:2100});
+          tone({type:"square",freq:f,detune:7,t:t,dur:0.95,peak:0.16,attack:0.04,filter:2100});
+          tone({type:"triangle",freq:f/2,t:t,dur:0.95,peak:0.2,attack:0.04});
+        } else if(id==="sinos"){
+          var sf = f*2;
+          [[1,0.42,1.9],[2.02,0.22,1.4],[2.74,0.16,1.0],[3.76,0.1,0.7],[5.4,0.05,0.4]].forEach(function(p){
+            tone({type:"sine",freq:sf*p[0],t:t,dur:p[2],peak:p[1],attack:0.004});
+          });
+        }
+      }
+      function fanfare(id){
+        if(!soundOn || !ensureAudio()) return;
+        var base = actx.currentTime + 0.05;
+        [0,2,4,7].forEach(function(n,i){ playInstrument(id, n, base + i*0.17); });
+        if(id!=="bateria") playInstrument(id, 4, base + 0.72);
+      }
+      function speak(text){
+        if(!soundOn || !("speechSynthesis" in window)) return;
+        try{
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "pt-BR"; u.rate = 0.95; u.pitch = 1.15;
+          window.speechSynthesis.speak(u);
+        }catch(e){}
+      }
+      function stopSpeak(){ try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){} }
+
+      /* ---------------- catálogo ---------------- */
+      var grid = document.getElementById("grid");
+      INSTRUMENTS.forEach(function(inst){
+        var b = document.createElement("button");
+        b.className = "card";
+        b.style.setProperty("--c1", inst.c1);
+        b.style.setProperty("--c2", inst.c2);
+        b.setAttribute("aria-label", "Tocar " + inst.name);
+        var dots = NOTES.map(function(n){ return '<i style="background:'+n.color+'"></i>'; }).join("");
+        b.innerHTML = '<span class="play" aria-hidden="true">▶</span>' +
+          '<span class="emoji" aria-hidden="true">' + (inst.art || inst.emoji) + '</span>' +
+          '<span class="name">' + inst.name + '</span>' +
+          '<span class="dots" aria-hidden="true">' + dots + '</span>';
+        b.addEventListener("click", function(){ openInstrument(inst); });
+        grid.appendChild(b);
+      });
+
+      /* ---------------- jogo ---------------- */
+      var catalogEl = document.getElementById("catalog");
+      var playEl = document.getElementById("play");
+      var padsEl = document.getElementById("pads");
+      var challengeBox = document.getElementById("challengeBox");
+      var freeHint = document.getElementById("freeHint");
+      var targetEl = document.getElementById("targetNote");
+      var starsEl = document.getElementById("stars");
+      var overlay = document.getElementById("overlay");
+
+      function buildPads(){
+        padsEl.className = "pads " + current.layout;
+        padsEl.innerHTML = "";
+        NOTES.forEach(function(n, idx){
+          var b = document.createElement("button");
+          b.className = "pad";
+          b.style.background = "linear-gradient(165deg," + n.color + "," + shade(n.color) + ")";
+          if(current.layout.indexOf("bars") >= 0){
+            b.style.minHeight = (196 - idx*13) + "px";
+          }
+          b.setAttribute("aria-label", "Nota " + n.name.toLowerCase() + " no " + current.name.toLowerCase());
+          var sub = current.id === "bateria" ? DRUM_LABELS[idx] : (current.art ? "♪" : current.emoji);
+          b.innerHTML = '<span class="ring" aria-hidden="true"></span><span>' + n.name + '</span><span class="sub" aria-hidden="true">' + sub + '</span>';
+          b.addEventListener("pointerdown", function(ev){ ev.preventDefault(); tapPad(idx, b); });
+          b.addEventListener("click", function(ev){ ev.preventDefault(); });
+          b.addEventListener("keydown", function(ev){
+            if(ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); tapPad(idx, b); }
+          });
+          padsEl.appendChild(b);
+        });
+      }
+      function shade(hex){
+        var n = parseInt(hex.slice(1), 16);
+        var r = Math.max(0, (n>>16) - 38), g = Math.max(0, ((n>>8)&255) - 38), bl = Math.max(0, (n&255) - 38);
+        return "rgb(" + r + "," + g + "," + bl + ")";
+      }
+      function openInstrument(inst){
+        current = inst;
+        ensureAudio();
+        document.getElementById("playEmoji").innerHTML = inst.art || inst.emoji;
+        document.getElementById("playName").textContent = inst.name;
+        buildPads();
+        setMode("free", true);
+        catalogEl.classList.add("hidden");
+        playEl.classList.remove("hidden");
+        window.scrollTo(0,0);
+        // saudação sonora do instrumento: dó–mi–sol rapidinho
+        if(soundOn && actx){
+          var t0 = actx.currentTime + 0.05;
+          [0,2,4].forEach(function(n,i){ playInstrument(inst.id, n, t0 + i*0.14); });
+        }
+        speak(inst.name + "! Toque nas notas!");
+      }
+      function closeInstrument(){
+        stopSpeak();
+        overlay.classList.add("hidden");
+        playEl.classList.add("hidden");
+        catalogEl.classList.remove("hidden");
+        window.scrollTo(0,0);
+      }
+      function setMode(m, silent){
+        mode = m;
+        document.getElementById("modeFree").setAttribute("aria-pressed", m==="free" ? "true" : "false");
+        document.getElementById("modeChallenge").setAttribute("aria-pressed", m==="challenge" ? "true" : "false");
+        if(m === "challenge"){
+          freeHint.classList.add("hidden");
+          challengeBox.classList.remove("hidden");
+          startChallenge();
+        } else {
+          challengeBox.classList.add("hidden");
+          freeHint.classList.remove("hidden");
+          stopSpeak();
+        }
+      }
+      function startChallenge(){
+        seq = []; step = 0; misses = 0;
+        var last = -1;
+        for(var i=0;i<TOTAL;i++){
+          var n;
+          do{ n = Math.floor(Math.random()*8); }while(n === last);
+          seq.push(n); last = n;
+        }
+        renderStars();
+        showTarget(true);
+      }
+      function renderStars(){
+        var html = "";
+        for(var i=0;i<TOTAL;i++) html += '<span class="' + (i < step ? "on" : "") + '">★</span>';
+        starsEl.innerHTML = html;
+        starsEl.setAttribute("aria-label", step + " de " + TOTAL + " estrelas");
+      }
+      function showTarget(announce){
+        var n = NOTES[seq[step]];
+        targetEl.textContent = n.name;
+        targetEl.style.background = "linear-gradient(165deg," + n.color + "," + shade(n.color) + ")";
+        if(announce) speak("Toque o " + n.name.toLowerCase() + "!");
+      }
+      function tapPad(idx, el){
+        ensureAudio();
+        playInstrument(current.id, idx);
+        el.classList.add("hit");
+        setTimeout(function(){ el.classList.remove("hit"); }, 160);
+        if(mode !== "challenge" || step >= TOTAL) return;
+        if(idx === seq[step]){
+          misses = 0;
+          el.classList.add("good");
+          setTimeout(function(){ el.classList.remove("good"); }, 520);
+          step++;
+          renderStars();
+          if(step >= TOTAL){
+            setTimeout(celebrate, 450);
+          } else {
+            setTimeout(function(){ showTarget(true); }, 420);
+          }
+        } else {
+          misses++;
+          challengeBox.classList.remove("wobble");
+          void challengeBox.offsetWidth;
+          challengeBox.classList.add("wobble");
+          if(misses >= 2){
+            var target = padsEl.children[seq[step]];
+            if(target){
+              target.classList.remove("hint");
+              void target.offsetWidth;
+              target.classList.add("hint");
+            }
+            speak("É o " + NOTES[seq[step]].name.toLowerCase() + "!");
+          }
+        }
+      }
+      function celebrate(){
+        document.getElementById("partyText").textContent =
+          "Você acertou todas as notas no " + current.name.toLowerCase() + "! " + current.emoji;
+        overlay.classList.remove("hidden");
+        fanfare(current.id);
+        speak("Muito bem! Você ganhou todas as estrelas!");
+        confetti();
+      }
+      function confetti(){
+        var colors = NOTES.map(function(n){ return n.color; });
+        for(var i=0;i<70;i++){
+          var c = document.createElement("div");
+          c.className = "confetti";
+          var size = 8 + Math.random()*9;
+          c.style.width = size + "px";
+          c.style.height = (size*0.55) + "px";
+          c.style.left = (Math.random()*100) + "vw";
+          c.style.background = colors[i % colors.length];
+          if(i % 3 === 0) c.style.borderRadius = "50%";
+          document.body.appendChild(c);
+          var drift = (Math.random()-0.5)*220;
+          var anim = c.animate([
+            {transform:"translate(0,-30px) rotate(0deg)", opacity:1},
+            {transform:"translate(" + drift + "px," + (window.innerHeight+60) + "px) rotate(" + (540+Math.random()*540) + "deg)", opacity:0.9}
+          ], {duration: 1900 + Math.random()*1600, delay: Math.random()*450, easing:"cubic-bezier(.2,.7,.4,1)"});
+          (function(el, a){ a.onfinish = function(){ el.remove(); }; })(c, anim);
+        }
+      }
+
+      /* ---------------- controles ---------------- */
+      function renderSound(){
+        ["soundBtnCat","soundBtnPlay"].forEach(function(id){
+          var b = document.getElementById(id);
+          b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          b.innerHTML = '<span class="ic" aria-hidden="true">' + (soundOn ? "🔊" : "🔇") + '</span><span>' +
+            (soundOn ? "Som ligado" : "Som desligado") + '</span>';
+        });
+        if(!soundOn) stopSpeak();
+      }
+      function toggleSound(){ soundOn = !soundOn; renderSound(); if(soundOn) ensureAudio(); }
+      document.getElementById("soundBtnCat").addEventListener("click", toggleSound);
+      document.getElementById("soundBtnPlay").addEventListener("click", toggleSound);
+      document.getElementById("backBtn").addEventListener("click", closeInstrument);
+      document.getElementById("homeBtn").addEventListener("click", closeInstrument);
+      document.getElementById("againBtn").addEventListener("click", function(){
+        overlay.classList.add("hidden");
+        setMode("challenge");
+      });
+      document.getElementById("restartBtn").addEventListener("click", function(){
+        overlay.classList.add("hidden");
+        setMode("challenge");
+      });
+      document.getElementById("modeFree").addEventListener("click", function(){ setMode("free"); });
+      document.getElementById("modeChallenge").addEventListener("click", function(){ setMode("challenge"); });
+      document.getElementById("listenBtn").addEventListener("click", function(){
+        if(mode !== "challenge" || step >= TOTAL) return;
+        ensureAudio();
+        playInstrument(current.id, seq[step]);
+        speak("Toque o " + NOTES[seq[step]].name.toLowerCase() + "!");
+      });
+      renderSound();
+    </script>
+  </body>
+</html>
